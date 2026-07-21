@@ -53,11 +53,3 @@ This project demonstrates a complete **ETL (Extract, Transform, Load)** pipeline
    ```
 3. Run all cells to execute the extraction, transformation, and query benchmarking pipeline.
 
----
-
-## 👤 Author
-
-**Hisham Jawarneh**  
-- Bachelor of Science in Data Science & Artificial Intelligence, Hashemite University  
-- GitHub: [@Zevagoth](https://github.com/Zevagoth)  
-- LinkedIn: [Hisham Jawarneh](https://www.linkedin.com/in/hisham-jawarneh-983670364/)
