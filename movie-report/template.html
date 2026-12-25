@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Film Index · Movie dataset report</title>
+<style>
+* { box-sizing:border-box }
+:root { --ink:#172642; --muted:#53647a; --accent:#294fc4; --line:#dce1ec }
+body { font:16px/1.45 system-ui,sans-serif; margin:0; background:#f6f7fa; color:var(--ink) }
+main { width:min(1050px,92%); margin:38px auto }
+header { display:flex; justify-content:space-between; align-items:center; border-block:2px solid var(--ink); padding:24px 0; gap:18px }
+h1,h2,p { margin:0 }
+h1 { font:700 clamp(39px,6vw,60px)/1 Georgia,serif; letter-spacing:-2px }
+h2 { font-size:21px; margin-bottom:3px; letter-spacing:-.6px }
+.eyebrow { color:var(--accent); font-size:12px; text-transform:uppercase; font-weight:750; letter-spacing:2px; margin-bottom:8px }
+dl { display:flex; margin:0; gap:clamp(20px,4vw,48px) }
+dt,p,summary,label { color:var(--muted); font-size:14px }
+dd { margin:0; font-size:30px; font-variant-numeric:tabular-nums; font-weight:650 }
+section { padding:24px 0 }
+.charts { display:grid; grid-template-columns:1fr 1fr; gap:18px }
+.chart { border:1px solid var(--line); background:white; padding:21px 22px; border-radius:10px }
+.chart p { margin-bottom:14px }
+button,input,select { font:inherit; cursor:pointer; color:inherit }
+button { border:0; background:transparent }
+.bar { display:grid; grid-template-columns:100px 1fr 34px; font-size:14px; gap:10px; align-items:center; padding:4px 0; width:100%; text-align:left }
+.bar:hover,.bar[aria-pressed=true] { text-decoration:underline; font-weight:bold; color:var(--accent) }
+.bar i { background:#edf0f7; border-radius:3px; overflow:hidden }
+.bar span { height:12px; background:#4664cb; display:block }
+#decades .bar span { background:#178375 }
+.bar b { text-align:right; font-variant-numeric:tabular-nums }
+details { margin:12px 0 0 }
+summary { cursor:pointer; color:var(--accent); font-weight:600 }
+ul { font-size:14px; padding-left:22px; overflow-wrap:anywhere }
+form { display:flex; align-items:end; flex-wrap:wrap; gap:12px; margin:14px 0 }
+label { display:grid; gap:5px; font-weight:550 }
+.search { flex:1 1 200px; min-width:0 }
+input,select,#reset { height:42px; padding:6px 10px; border:1px solid #b9c3d4; color:var(--ink); border-radius:6px; background:white; min-width:0; font-size:15px }
+input { cursor:text; width:100% }
+#reset { color:white; background:var(--ink); padding:6px 18px }
+table { width:100%; border-collapse:collapse; margin-top:14px; font-size:15px; font-variant-numeric:tabular-nums }
+th,td { text-align:left; padding:11px 8px; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+th { font-size:13px; background:#e7ebf4 }
+td:nth-child(2),th:nth-child(2) { white-space:nowrap; min-width:46px }
+td:first-child { font-weight:600 }
+td:last-child,th:last-child { text-align:right; white-space:nowrap }
+#matches { color:var(--accent); font-weight:650 }
+#more { color:var(--accent); padding:14px 0; font-size:14px; font-weight:600 }
+#catalogue { border-top:1px solid var(--line) }
+@media(max-width:750px) {
+  main { margin:22px auto }
+  header { align-items:start; flex-direction:column }
+  dl { justify-content:space-between; width:100% }
+  .charts { grid-template-columns:1fr }
+  .chart { padding:17px }
+  .search { flex-basis:100% }
+  label { flex:1 1 120px; min-width:0 }
+  td,th { font-size:13px; padding:9px 4px }
+  td:first-child { width:39% }
+  table th:nth-child(4), table td:nth-child(4) { display:none }
+  .bar { grid-template-columns:84px 1fr 32px }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><p class="eyebrow">Movie dataset report</p><h1>Film Index</h1></div>
+  <dl>
+    <div><dt>Films</dt><dd id="count"></dd></div>
+    <div><dt>Genres</dt><dd id="genreCount"></dd></div>
+    <div><dt>Mean rating</dt><dd id="average"></dd></div>
+  </dl>
+</header>
+<noscript>Enable JavaScript to explore this report, or open genres.csv for a summary.</noscript>
+<details id="quality"><summary id="noteTitle">Data notes</summary><ul id="notes"></ul></details>
+<section class="charts" aria-label="Complete dataset">
+  <div class="chart"><h2>Most common genres</h2><p>Up to ten genres. A film can belong to several.</p>
+    <div id="popular"></div>
+  </div>
+  <div class="chart"><h2>Films by decade</h2><p>Each film counts once. Select a bar to browse.</p>
+    <div id="decades"></div>
+  </div>
+</section>
+<section id="catalogue">
+  <h2>Browse films</h2><p>Filters apply to the list below. Charts show the full dataset.</p>
+  <form>
+    <label class="search">Title or director<input id="query" type="search" placeholder="Search the collection"></label>
+    <label>Genre<select id="genre"><option value="">All genres</option></select></label>
+    <label>Decade<select id="decade"><option value="">All decades</option></select></label>
+    <label>Sort by<select id="sort"><option value="rating">Top rated</option><option value="new">Newest</option><option value="title">Title A–Z</option></select></label>
+    <button type="reset" id="reset">Reset</button>
+  </form>
+  <p id="matches" role="status"></p>
+  <table><thead><tr><th>Film</th><th>Year</th><th>Director</th><th>Genres</th><th>Rating</th></tr></thead><tbody id="rows"></tbody></table>
+  <button id="more" type="button">Show more</button>
+</section>
+</main>
+<script type="application/json" id="data"><!--DATA--></script>
+<script>
+const byId = id => document.getElementById(id);
+const {films, summary, notes} = JSON.parse(byId('data').textContent);
+const genre = byId('genre'), decade = byId('decade'), search = byId('query');
+const period = film => film.year ? Math.floor(film.year / 10) * 10 + 's' : 'Unknown';
+const alphabetical = (a, b) => a.title.localeCompare(b.title, 'en');
+const mean = list => (list.reduce((total, f) => total + f.rating, 0) / list.length).toFixed(2);
+let limit = 15;
+
+byId('count').textContent = films.length;
+byId('average').textContent = mean(films);
+byId('genreCount').textContent = summary.length;
+byId('noteTitle').textContent = 'Data notes (' + notes.length + ')';
+for (const note of notes) {
+  const li = document.createElement('li');
+  li.textContent = note;
+  byId('notes').append(li);
+}
+
+function bars(container, pairs, filter) {
+  const max = Math.max(...pairs.map(pair => pair[1]));
+  for (const [label, count] of pairs) {
+    const button = document.createElement('button');
+    button.className = 'bar';
+    button.type = 'button';
+    button.dataset.filter = filter.id;
+    button.value = label;
+    button.textContent = label;
+    button.setAttribute('aria-label', label + ', ' + count + ' films');
+    const track = document.createElement('i');
+    const fill = document.createElement('span');
+    fill.style.width = (100 * count / max) + '%';
+    track.append(fill);
+    const number = document.createElement('b');
+    number.textContent = count;
+    button.append(track, number);
+    button.onclick = () => {
+      filter.value = filter.value === label ? '' : label;
+      refresh();
+      byId('catalogue').scrollIntoView();
+    };
+    byId(container).append(button);
+  }
+}
+
+const counts = new Map();
+for (const film of films) counts.set(period(film), (counts.get(period(film)) || 0) + 1);
+const periods = [...counts.entries()].sort(([a], [b]) => a.localeCompare(b, 'en'));
+for (const name of summary.map(row => row.genre).sort()) genre.add(new Option(name, name));
+for (const [label] of periods) decade.add(new Option(label, label));
+bars('popular', summary.slice(0, 10).map(s => [s.genre, s.count]), genre);
+bars('decades', periods, decade);
+
+function render() {
+  const query = search.value.toLowerCase().trim();
+  const results = films.filter(f =>
+    (!genre.value || f.genres.includes(genre.value)) &&
+    (!decade.value || period(f) === decade.value) &&
+    (f.title + ' ' + f.director).toLowerCase().includes(query)
+  );
+  const order = byId('sort').value;
+  if (order === 'title') results.sort(alphabetical);
+  if (order === 'rating') results.sort((a,b) => b.rating - a.rating || alphabetical(a,b));
+  if (order === 'new') results.sort((a,b) => (b.year || 0) - (a.year || 0) || alphabetical(a,b));
+  byId('matches').textContent = results.length
+    ? 'Showing ' + Math.min(limit, results.length) + ' of ' + results.length + ' · Mean rating ' + mean(results)
+    : 'No matches. Try a different filter.';
+  byId('rows').replaceChildren();
+  for (const film of results.slice(0,limit)) {
+    const row = byId('rows').insertRow();
+    for (const text of [film.title, film.year || '—', film.director, film.genres.join(', '), film.rating.toFixed(1)]) {
+      row.insertCell().textContent = text;
+    }
+  }
+  byId('more').hidden = results.length <= limit;
+  for (const bar of document.querySelectorAll('.bar')) {
+    bar.setAttribute('aria-pressed', String(byId(bar.dataset.filter).value === bar.value));
+  }
+}
+function refresh() { limit = 15; render(); }
+const form = document.querySelector('form');
+form.oninput = refresh;
+form.onsubmit = event => event.preventDefault();
+form.onreset = () => setTimeout(refresh, 0);
+byId('more').onclick = () => { limit += 15; render(); };
+render();
+</script>
+</body>
+</html>
